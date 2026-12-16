@@ -33,7 +33,7 @@
   let player, bullets, enemyBullets, walls, core, keys = {}, lives, running = false, frame, particles = [], totalWalls, hits, cleared, shotDown, invincibleUntil;
   function score() {
     const destroyed = totalWalls - walls.length;
-    let s = Math.round(destroyed / totalWalls * 5000) + shotDown * 25 - hits * 500 + (cleared ? 2000 : 0);
+    let s = Math.round(destroyed / totalWalls * 6000) + shotDown * 40;
     return Math.max(0, Math.min(9999, s));
   }
   let audioCtx = null;
