@@ -11,6 +11,9 @@ const titleMap: Record<string, string> = {
   momo: "モモ・ベリア・デビルーク",
   mea: "黒咲芽亜",
   mikan: "結城美柑",
+  haruna: "西蓮寺春菜",
+  kotegawa: "古手川唯",
+  momioka: "籾岡里紗",
   // original
   "game-charactor": "ゲームキャラクター(試作)",
   white: "白",
@@ -20,6 +23,7 @@ const titleMap: Record<string, string> = {
 
 const setTitleMap: Record<string, string> = {
   normal: "通常衣装",
+  assortment: "詰め合わせ",
   miko: "巫女",
   shower: "シャワー",
   cheerleader: "チアリーダー",
@@ -32,6 +36,7 @@ const setTitleMap: Record<string, string> = {
   whiteT: "白T",
   pink_camisole: "ピンクキャミソール",
   swimwear: "水着",
+  sports:"スポーツ",
 
   r18_shower: "R18シャワー",
   r18_beach: "R18ビーチ",
