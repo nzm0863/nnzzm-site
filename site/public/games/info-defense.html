@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>個人情報奪取作戦</title>
+<style>
+  body { background:#0d0d12; color:#eee; font-family:sans-serif; text-align:center; margin:0; }
+  h1 { font-size:20px; margin:14px; }
+  #info { font-size:16px; margin:6px; min-height:22px; }
+  canvas { background:#16161f; border:2px solid #444; }
+  button { font-size:16px; padding:8px 24px; margin:14px; cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>個人情報奪取作戦 ～壁を壊して奥へ進め～</h1>
+<div id="info">スペースキーでスタート！←→↑↓キーで移動、スペースで発射。ファイアーウォールを壊して奥の個人情報をゲットせよ！</div>
+<div style="position:relative; width:800px; margin:0 auto;">
+<div style="position:absolute; left:-188px; top:20px; width:180px; text-align:left; font-size:15px; line-height:1.9;">
+<b>操作方法</b><br>
+<span style="color:#ffd24d;">スペースキー</span><br>スタート／発射<br>
+<span style="color:#4da3ff;">←→↑↓キー</span><br>移動<br><br>
+壁を壊して奥の<br><span style="color:#ff4d6d;">個人情報</span>を<br>ゲットせよ！
+</div>
+<canvas id="game" width="800" height="920"></canvas>
+</div>
+<button id="start">スペースでスタート！</button>
+<script>
+  const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+  const info = document.getElementById('info');
+  let player, bullets, enemyBullets, walls, core, keys = {}, lives, running = false, frame, particles = [], totalWalls, hits, cleared, shotDown, invincibleUntil;
+  function score() {
+    const destroyed = totalWalls - walls.length;
+    let s = Math.round(destroyed / totalWalls * 5000) + shotDown * 25 - hits * 500 + (cleared ? 2000 : 0);
+    return Math.max(0, Math.min(9999, s));
+  }
+  let audioCtx = null;
+  function beep(freq, dur, type = 'square', vol = 0.05, slide = 0) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), audioCtx.currentTime + dur);
+      g.gain.value = vol;
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  let bgmTimer = null, bgmStep = 0;
+  function startBgm() {
+    stopBgm();
+    const melody = [262, 330, 392, 330, 440, 392, 330, 262, 294, 349, 440, 349, 392, 330, 294, 0];
+    const bass = [131, 0, 196, 0, 175, 0, 196, 0];
+    bgmTimer = setInterval(() => {
+      if (!running) return;
+      const m = melody[bgmStep % melody.length];
+      if (m) beep(m, 0.16, 'square', 0.025);
+      if (bgmStep % 2 === 0) { const b = bass[(bgmStep / 2) % bass.length]; if (b) beep(b, 0.2, 'triangle', 0.04); }
+      bgmStep++;
+    }, 190);
+  }
+  function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
+  function boom() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const dur = 0.7, buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2);
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const f = audioCtx.createBiquadFilter(); f.type = 'lowpass';
+      f.frequency.setValueAtTime(900, audioCtx.currentTime);
+      f.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + dur);
+      const g = audioCtx.createGain(); g.gain.value = 0.5;
+      src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start();
+      beep(90, 0.6, 'sine', 0.25, -50);
+    } catch (e) {}
+  }
+  function explode(x, y, color, n = 24) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 4;
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 30 + Math.random() * 25, color });
+    }
+  }
+  function reset() {
+    player = { x: 382, y: 855, w: 36, h: 36 };
+    bullets = []; enemyBullets = []; keys = {}; particles = [];
+    lives = 3; running = true; frame = 0;
+    document.getElementById('start').style.display = 'none';
+    startBgm();
+    walls = [];
+    const rows = [
+      { y: 200, hp: 9, xs: [40, 180, 330, 480, 630] },
+      { y: 290, hp: 6, xs: [110, 260, 410, 560, 690] },
+      { y: 380, hp: 6, xs: [30, 170, 320, 470, 620] },
+      { y: 470, hp: 3, xs: [140, 300, 460, 640] },
+      { y: 560, hp: 3, xs: [60, 220, 380, 540, 680] },
+    ];
+    for (const r of rows) for (const x of r.xs)
+      walls.push({ x: Math.max(8, Math.min(708, x + (Math.random() * 90 - 45))), y: r.y + (Math.random() * 50 - 25), w: 84, h: 42, hp: r.hp, maxHp: r.hp });
+    // 一番奥の横一本壁（最硬、壊さないと進めない）
+    for (let i = 0; i < 10; i++)
+      walls.push({ x: i * 80, y: 162, w: 80, h: 36, hp: 15, maxHp: 15 });
+    core = { x: 190, y: 24, w: 420, h: 130 };
+    totalWalls = walls.length; hits = 0; cleared = false; shotDown = 0; invincibleUntil = 0;
+  }
+  addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ') { e.preventDefault(); if (!running) { reset(); loop(); } } });
+  addEventListener('keyup', e => keys[e.key] = false);
+  function endEffect(win) {
+    stopBgm();
+    if (win) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.25, 'square', 0.06), i * 140));
+    else [392, 330, 262].forEach((f, i) => setTimeout(() => beep(f, 0.35, 'triangle', 0.07), i * 220));
+    const colors = win ? ['#ff4d6d','#ffd24d','#69f0ae','#40c4ff','#e040fb'] : ['#4da3ff','#90a4ae','#546e7a'];
+    for (let i = 0; i < (win ? 160 : 70); i++)
+      explode(Math.random() * 800, win ? Math.random() * 500 : 300 + Math.random() * 300, colors[i % colors.length], 1);
+    let ticks = 0;
+    const iv = setInterval(() => {
+      if (running || ++ticks > 90) { clearInterval(iv); return; }
+      particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += win ? 0.05 : 0.12; p.life--; ctx.globalAlpha = Math.max(0, p.life / 40); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, win ? 4 : 3, 0, 7); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      particles = particles.filter(p => p.life > 0);
+      bigText(win ? '情報ゲット！' : '情報は守られた...', win ? '#ff4d6d' : '#4da3ff');
+    }, 33);
+  }
+  function bigText(text, color) {
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 360, 800, 210); ctx.textAlign = 'center';
+    if (score() >= 9999) { const g = ctx.createLinearGradient(150, 0, 650, 0); ['#ff5252','#ff9800','#ffff00','#69f0ae','#40c4ff','#e040fb'].forEach((c, i) => g.addColorStop(i / 5, c)); ctx.fillStyle = g; ctx.font = 'bold 64px sans-serif'; ctx.fillText('スコア 9999！！', 400, 545); }
+    else { ctx.fillStyle = '#fff'; ctx.font = 'bold 48px sans-serif'; ctx.fillText('スコア ' + score(), 400, 540); }
+    ctx.fillStyle = color; ctx.font = 'bold 72px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(text, 400, 475);
+  }
+  const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  function loop() {
+    if (!running) return;
+    frame++;
+    const sp = 5.5;
+    if (keys['ArrowLeft']) player.x -= sp;
+    if (keys['ArrowRight']) player.x += sp;
+    if (keys['ArrowUp']) player.y -= sp;
+    if (keys['ArrowDown']) player.y += sp;
+    player.x = Math.max(0, Math.min(800 - player.w, player.x));
+    player.y = Math.max(0, Math.min(920 - player.h, player.y));
+    for (const w of walls) if (hit(player, w)) {
+      if (player.y + player.h - sp <= w.y + 4) player.y = w.y - player.h;
+      else if (player.y + sp >= w.y + w.h - 4) player.y = w.y + w.h;
+      else if (player.x + player.w - sp <= w.x + 4) player.x = w.x - player.w;
+      else player.x = w.x + w.w;
+    }
+    if (keys[' '] && frame % 9 === 0)
+      { bullets.push({ x: player.x + player.w/2 - 3, y: player.y - 12, w: 6, h: 12 }); beep(880, 0.08, 'square', 0.03, -400); }
+    if (frame % 80 === 0 && walls.length) {
+      const shooters = [...walls].sort(() => Math.random() - 0.5).slice(0, 4);
+      const colors = ['#ff5252','#ff9800','#e040fb','#40c4ff','#69f0ae','#ffff00'];
+      const shapes = ['circle','square','triangle','diamond','star'];
+      for (const w of shooters)
+        enemyBullets.push({ x: w.x + w.w/2 - 6, y: w.y + w.h, w: 12, h: 12, vx: (Math.random() - 0.5) * 1.2, vy: 1.2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          shape: shapes[Math.floor(Math.random() * shapes.length)], rot: Math.random() * 6 });
+    }
+    bullets.forEach(b => b.y -= 9);
+    enemyBullets.forEach(b => { b.x += b.vx; b.y += b.vy; });
+    for (const b of bullets) {
+      for (const w of walls) if (hit(b, w)) { b.dead = true; w.hp--; explode(b.x + 3, b.y, '#ffd24d', 6); }
+      for (const e of enemyBullets) if (hit(b, e)) { b.dead = true; e.dead = true; shotDown++; explode(e.x + 6, e.y + 6, e.color, 12); beep(1200, 0.07, 'triangle', 0.04, 600); }
+    }
+    for (const w of walls) if (w.hp <= 0) { explode(w.x + w.w/2, w.y + w.h/2, '#ff9800', 40); beep(160, 0.3, 'sawtooth', 0.08, -100); }
+    walls = walls.filter(w => w.hp > 0);
+    bullets = bullets.filter(b => !b.dead && b.y > -20);
+    for (const e of enemyBullets) if (invincibleUntil < frame && hit(e, player)) { e.dead = true; explode(player.x + 18, player.y + 18, '#4da3ff', 50); boom(); hits++; lives--; player.x = 382; player.y = 855; invincibleUntil = frame + 180; }
+    enemyBullets = enemyBullets.filter(e => !e.dead && e.y < 940);
+    ctx.clearRect(0, 0, 800, 920);
+    ctx.fillStyle = '#ff4d6d'; ctx.fillRect(core.x, core.y, core.w, core.h);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(core.x, core.y, core.w, core.h);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('個人情報', 400, core.y + 36);
+    ctx.font = '15px sans-serif';
+    ctx.fillText('本名：ムラ村下郎　住所：おっぱい星', 400, core.y + 66);
+    ctx.fillText('電話：090-1919-0721　生年月日：1919年07月21日', 400, core.y + 90);
+    ctx.fillText('パスワード：123456　口座番号：0810605', 400, core.y + 114);
+    walls.forEach(w => {
+      ctx.fillStyle = w.maxHp > 14 ? '#6a1b9a' : w.maxHp >= 9 ? '#c62828' : w.maxHp >= 6 ? '#ef8f00' : '#2e7d32';
+      ctx.globalAlpha = 0.4 + 0.6 * (w.hp / w.maxHp);
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(w.x, w.y, w.w, w.h);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('🧱FW', w.x + w.w/2, w.y + 19);
+      ctx.font = '11px sans-serif';
+      ctx.fillText('HP ' + w.hp, w.x + w.w/2, w.y + 35);
+    });
+    ctx.globalAlpha = (invincibleUntil > frame && Math.floor(frame / 5) % 2) ? 0.3 : 1;
+    ctx.fillStyle = '#4da3ff';
+    ctx.beginPath();
+    ctx.moveTo(player.x + 18, player.y);
+    ctx.lineTo(player.x, player.y + 36);
+    ctx.lineTo(player.x + 36, player.y + 36);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('攻撃者', player.x + 18, player.y + 52);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#ffd24d'; bullets.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
+    enemyBullets.forEach(e => {
+      e.rot += 0.08;
+      ctx.save(); ctx.translate(e.x + 6, e.y + 6); ctx.rotate(e.rot);
+      ctx.fillStyle = e.color; ctx.beginPath();
+      if (e.shape === 'circle') ctx.arc(0, 0, 7, 0, 7);
+      else if (e.shape === 'square') ctx.rect(-6, -6, 12, 12);
+      else if (e.shape === 'triangle') { ctx.moveTo(0, -8); ctx.lineTo(-7, 6); ctx.lineTo(7, 6); ctx.closePath(); }
+      else if (e.shape === 'diamond') { ctx.moveTo(0, -9); ctx.lineTo(6, 0); ctx.lineTo(0, 9); ctx.lineTo(-6, 0); ctx.closePath(); }
+      else { for (let i = 0; i < 10; i++) { const r = i % 2 ? 4 : 9, a = i * Math.PI / 5 - Math.PI / 2; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); }
+      ctx.fill(); ctx.restore();
+    });
+    particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life--; ctx.globalAlpha = Math.max(0, p.life / 40); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, 7); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    particles = particles.filter(p => p.life > 0);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('残機 ' + '♥'.repeat(Math.max(0, lives)), 786 - (3 - Math.max(0, lives)) * 20, 32);
+    ctx.textAlign = 'left'; ctx.fillText('スコア ' + score() + ' / 9999', 14, 32);
+    ctx.textAlign = 'center';
+    info.textContent = '壁の残り: ' + walls.length + '枚';
+    if (hit(player, core)) { cleared = true; running = false; document.getElementById('start').style.display = ''; info.textContent = '個人情報ゲット！！ スコア: ' + score() + ' / 9999（※全部フィクションです）'; endEffect(true); return; }
+    if (lives <= 0) { running = false; document.getElementById('start').style.display = ''; info.textContent = '撃退された… スコア: ' + score() + ' / 9999（※全部フィクションです）'; endEffect(false); return; }
+    requestAnimationFrame(loop);
+  }
+  document.getElementById('start').onclick = e => { e.target.blur(); reset(); loop(); };
+  addEventListener('load', () => document.body.focus());
+</script>
+</body>
+</html>

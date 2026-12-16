@@ -4,5 +4,6 @@ export const navItems = [
   { name: "Projects", href: "/projects", footer: true },
   { name: "Gallery", href: "/gallery", footer: true },
   { name: "Tools", href: "/tools", footer: true },
+  { name: "Games", href: "/games", footer: true },
   { name: "About", href: "/about", footer: true },
 ];
