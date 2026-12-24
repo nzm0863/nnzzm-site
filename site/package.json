@@ -10,7 +10,7 @@
     "webp": "powershell -ExecutionPolicy Bypass -File ./scripts/convert-webp.ps1",
     "gallery": "tsx ./scripts/generate-gallery.ts",
     "gallery-dev": "npm run webp && npm run gallery && npm run dev",
-    "upload": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/upload-gallery-diff-to-r2-parallel.ps1"
+    "upload": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/upload-gallery-diff-to-r2-parallel-v3.ps1"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.0",
@@ -40,6 +40,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.3.2",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.175.0"
   }
 }

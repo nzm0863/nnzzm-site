@@ -1,37 +1,37 @@
 ---
-slug: "RoLA_learned1"
-title: "RoLA学習の記録1"
+slug: "LoRA_learned1"
+title: "LoRA学習の記録1"
 category: "AI"
 date: "2026-11-24"
-thumbnail: "/images/blog/RoLA_learned1/white1.webp"
-description: "RoLA作成について試したこと"
-seoDescription: "RoLA作成について試したこと"
+thumbnail: "/images/blog/LoRA_learned1/white1.webp"
+description: "LoRA作成について試したこと"
+seoDescription: "LoRA作成について試したこと"
 tags:
   - AI
-  - RoLA
+  - LoRA
   - AIイラスト 
 ---
 # ↑<span style="color:rgb(200, 91, 208)">かわいいいいいいいい！！！</span>
 最近作ったオリキャラ(#^.^#)<br>
-最近RoLAを作りまくっているので試したことを記録していきます。
+最近LoRAを作りまくっているので試したことを記録していきます。
 
 
 # PC環境
-![PC](/images/blog/RoLA_learned1/PC.webp)
+![PC](/images/blog/LoRA_learned1/PC.webp)
 
 うp主のPC構成はこれ。
 数カ月前にグラボとメモリ、電源を強化しました。
 
 なんといってもRTX5080にしたことが大きい！当時21万しましたが(';')
 
-その前は3070で頑張っていましたが生成速度やRoLA学習の速度が段違い！買ってよかったと思っています。
+その前は3070で頑張っていましたが生成速度やLoRA学習の速度が段違い！買ってよかったと思っています。
 なお今は同じページで36万します(＾◇＾)あそこで買っといてよかった！
 
 メモリは32*2の64GB。これが弱いとAI学習中にPC触れないのですが、今は強化したおかげでyoutubeで動画流したりほかの開発をやる余裕があります。
 
 
 # AIイラスト生成の環境
-![ComfyUI](/images/blog/RoLA_learned1/ComfyUI.webp)
+![ComfyUI](/images/blog/LoRA_learned1/ComfyUI.webp)
 
 人によるでしょうが、うp主の場合はローカル生成。
 Comfy UIを使っています。
@@ -39,25 +39,25 @@ Comfy UIを使っています。
 ワークフローは自分で組んだやつ。全部映すと見えなくなっちゃうのでとりあえずこれで。
 まあワークフローに関しては今回はスルーします。
 
-イラスト生成でRoLAができればおｋ。
+イラスト生成でLoRAができればおｋ。
 
 
-# RoLAってなにさ？
-![LoRA2](/images/blog/RoLA_learned1/LoRA2.webp)
+# LoRAってなにさ？
+![LoRA2](/images/blog/LoRA_learned1/LoRA2.webp)
 
 ### まあ簡単に言えばイラスト生成の補助に使える追加データです。
 
 イラストをAIに学習させたデータが入っているのでそれを読み込ませれば近い絵ができるよってものですな。
 
-すでに配られてるものがたくさんありますが、自分で学習させれば世に出てない自分専用のRoLAが作れるわけです。
+すでに配られてるものがたくさんありますが、自分で学習させれば世に出てない自分専用のLoRAが作れるわけです。
 
 画像をたくさん教え込むか、テキストで教えることもできるようですね。まだイラストでしかやってないので今回はそっちの話。
 
 重要どころだけ記します。細かく説明はしませんので悪しからず。
 
 
-# RoLAを作ってみる
-![kohya_ss](/images/blog/RoLA_learned1/kohya_ss.webp)
+# LoRAを作ってみる
+![kohya_ss](/images/blog/LoRA_learned1/kohya_ss.webp)
 
 学習させる方法はいろいろあるらしいですが、うp主は<span style="color: rgb(0, 205, 0); font-size:20px;">kohya_ss</span >というツールを使用しています。
 
@@ -66,7 +66,7 @@ Comfy UIを使っています。
 
 で、まずは下ごしらえとしてイラストを50枚ほど用意します。多ければ多いほどいいってわけでもないみたい。
 
-![white2](/images/blog/RoLA_learned1/white2.webp)
+![white2](/images/blog/LoRA_learned1/white2.webp)
 
 ↑これはサンプルだけどいろんな構図で用意するべし。
 
@@ -75,7 +75,7 @@ Comfy UIを使っています。
 色合いを揃えたい場合はなるべく近い色合いの画像で揃える。同じポーズを安定させたいならそのポーズのいろんな画像を入れる。そんなかんじ。
 
 
-![kohya_ss2](/images/blog/RoLA_learned1/kohya_ss2.webp)
+![kohya_ss2](/images/blog/LoRA_learned1/kohya_ss2.webp)
 
 画像を揃えたら下準備その2。
 
@@ -92,7 +92,7 @@ Comfy UIを使っています。
 これでタグ付けできてるかtxtをチェックしたらいよいよ学習させる設定へ。
 
 
-![kohya_ss3](/images/blog/RoLA_learned1/kohya_ss3.webp)
+![kohya_ss3](/images/blog/LoRA_learned1/kohya_ss3.webp)
 
 ここでいろいろ設定。
 
@@ -100,7 +100,7 @@ Comfy UIを使っています。
 こういうのもAIに聞いちゃうのが吉。
 
 
-![kohya_ss4](/images/blog/RoLA_learned1/kohya_ss4.webp)
+![kohya_ss4](/images/blog/LoRA_learned1/kohya_ss4.webp)
 
 このEpochが学習を何周させるか決めるもの。
 
@@ -123,7 +123,7 @@ Comfy UIを使っています。
 ↑これ書くまで間違えて覚えてました。AIにこれで合ってる？って聞いたら違ってびっくり。
 ブログでも動画作成でもそうだけど、<span style="color:rgb(0, 181, 157)">アウトプット大事！</span>
 
-![kohya_ss5](/images/blog/RoLA_learned1/kohya_ss5.webp)
+![kohya_ss5](/images/blog/LoRA_learned1/kohya_ss5.webp)
 
 もろもろ設定したらsample promptsを設定。
 
@@ -136,14 +136,14 @@ Comfy UIを使っています。
 サンプル生成する間は学習が止まるので、あんま増やさないほうがいいね。
 
 
-![kohya_ss6](/images/blog/RoLA_learned1/kohya_ss6.webp)
+![kohya_ss6](/images/blog/LoRA_learned1/kohya_ss6.webp)
 
 学習が終わるとコンソール画面がこんな表示。これでおｋ。
 
 いくつか学習されたファイルができるので一番新しいやつをLoRAフォルダの中にいれてComfy UIを再起動。
 
 
-![kohya_ss7](/images/blog/RoLA_learned1/kohya_ss7.webp)
+![kohya_ss7](/images/blog/LoRA_learned1/kohya_ss7.webp)
 
 張り付けるのは一つでいい。LoRAを読み込むで表示されればおっけー！
 
@@ -153,15 +153,15 @@ Comfy UIを使っています。
 では使ってみましょう。
 
 
-![LoRA2](/images/blog/RoLA_learned1/LoRA2.webp)
+![LoRA2](/images/blog/LoRA_learned1/LoRA2.webp)
 
 ↑モデルの強度を上げるの忘れずに。0だと意味ないからね。
 
-トリガーワードで試してみればわかるはず。シード値を固定にしてRoLAの強度を変えたりしてみるとわかりやすい。
+トリガーワードで試してみればわかるはず。シード値を固定にしてLoRAの強度を変えたりしてみるとわかりやすい。
 
 
-![white3](/images/blog/RoLA_learned1/white3.webp)
-![white4](/images/blog/RoLA_learned1/white4.webp)
+![white3](/images/blog/LoRA_learned1/white3.webp)
+![white4](/images/blog/LoRA_learned1/white4.webp)
 
 # <span style="color:rgb(128, 193, 255)">うむ、かわいい！</span>
 
@@ -178,12 +178,12 @@ Comfy UIを使っています。
 
 まったくおなじ条件でもう一度学習を回しても全く同じものができるとは限りません。
 
-結局どう学習するかはAI次第だからね。そういうわけで唯一無二のRoLAができるのです。
+結局どう学習するかはAI次第だからね。そういうわけで唯一無二のLoRAができるのです。
 
 
 # そしてデメリットもあります。
 
-![white_miss](/images/blog/RoLA_learned1/white_miss.webp)
+![white_miss](/images/blog/LoRA_learned1/white_miss.webp)
 
 ↑指がめっちゃおおい！
 
@@ -194,7 +194,7 @@ Comfy UIを使っています。
 プロンプトでネガティブに指定してもまるで覆せないレベル。じゃあどうするか。
 
 
-![fingur](/images/blog/RoLA_learned1/fingur.webp)
+![fingur](/images/blog/LoRA_learned1/fingur.webp)
 
 ↑一つは手を書きかえてもらう。
 
@@ -217,7 +217,7 @@ AIが手を見つけて、そこを書き換えてくれます。
 
 そこでその2。
 
-![white5](/images/blog/RoLA_learned1/white5.webp)
+![white5](/images/blog/LoRA_learned1/white5.webp)
 
 # 手が映った画像を入れる。
 
@@ -227,7 +227,7 @@ AIが手を見つけて、そこを書き換えてくれます。
 多少ましになったけど新しい構図とか入れるとすぐ化けの皮がはがれます。
 
 
-![hand](/images/blog/RoLA_learned1/hand.webp)
+![hand](/images/blog/LoRA_learned1/hand.webp)
 
 # なら手をメインにした画像をいれよう！
 
@@ -243,7 +243,7 @@ AIが手を見つけて、そこを書き換えてくれます。
 これでも不安定さは残りますが、この後は安定しない構図でいいやつを無理やり数で生成して学習用にぶち込む！
 これを続けてみようと思います。
 
-キャラのRoLAを作るのか、画風RoLAを作るのかでも採用画像は変わったりしますが手は入れたほうがいいってのが今の結論ですね～。
+キャラのLoRAを作るのか、画風LoRAを作るのかでも採用画像は変わったりしますが手は入れたほうがいいってのが今の結論ですね～。
 
 まあモデルとか環境で全然違うと思うので、手なんか入れなくても崩れないよって人もいるのかもしれませんな。うらやましい！
 
