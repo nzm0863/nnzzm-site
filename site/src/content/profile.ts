@@ -7,7 +7,7 @@ const techsLinks = [
   },
   {
     name: "YouTube",
-    url: "https://www.youtube.com/@nakamura-nnzzm",
+    url: "https://www.youtube.com/@nnzzm0863",
     icon: "youtube",
     primary: true,
   },
